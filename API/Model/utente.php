@@ -10,6 +10,7 @@ class utente
 
     public function __construct()
     {
+
         $this->ConfigObj = new API_Config();
         $this->DbConn = new mysqli(
             $this->ConfigObj->MySQL_Servername,
@@ -140,7 +141,7 @@ class utente
         return $TokenValido;
     }
 
-    public function estraiInfoUtente(string $Token): array
+    public function estraiInfoUtente(string $Token): array|null
     {
         //Preparazione Query per verificare la validità del token
         $Query = $this->DbConn->prepare("SELECT AccessToken, User, Nome, Cognome from TB_Login where AccessToken = ? and TIMESTAMPDIFF(MINUTE,TmUltimaOperazione,CURRENT_TIMESTAMP) <= ?;");
