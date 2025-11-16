@@ -1,6 +1,6 @@
 <?php
 
-include_once ("./Config/API_Config_obj.php");
+include_once("./Config/API_Config_obj.php");
 
 class AnagraficaConti
 {
@@ -35,7 +35,7 @@ class AnagraficaConti
         }
     }
 
-    public function nuovoConto(string $Conto, string $Intestatario)
+    public function nuovoConto(string $Conto, string $Intestatario): conto|null
     {
         //Preparazione Query di inserimento
         $Query = $this->DbConn->prepare("INSERT INTO TB_Conti 
@@ -89,8 +89,10 @@ class AnagraficaConti
                 'TmUpdate' => ''
             ];
 
+            $Conto = new Conto(0,"","",0,"","");
+
             //estraggo risultato
-            $Query->bind_result($Conto['ID'], $Conto['Intestatario'], $Conto['Conto'], $Conto['TmInsert'], $Conto['TmUpdate']);
+            $Query->bind_result($Conto->ID, $Conto->Intestatario, $Conto->Conto, $Conto->TmInsert, $Conto->TmUpdate);
             $Query->fetch();
 
             //chiudo il resultset
@@ -212,7 +214,7 @@ class AnagraficaConti
 
     }
 
-    public function listaConti(int $ID = null)
+    public function listaConti(int|null $ID = null)
     {
         //Preparazione Query
         if (isset($ID)) {
@@ -237,7 +239,7 @@ class AnagraficaConti
         ];
         $listaConti = [];
 
-        $Query->bind_result($Conto['ID'], $Conto['Intestatario'], $Conto['Conto'],$Conto['Saldo'], $Conto['TmInsert'], $Conto['TmUpdate']);
+        $Query->bind_result($Conto['ID'], $Conto['Intestatario'], $Conto['Conto'], $Conto['Saldo'], $Conto['TmInsert'], $Conto['TmUpdate']);
 
         //estraggo risultati
         while ($Query->fetch()) {
