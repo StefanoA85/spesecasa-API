@@ -73,7 +73,7 @@ class ContiResponse
         $this->Conti = $Conti;
     }
 
-    public function send(): void
+    public function send(bool $exit = false): void
     {
         $response = ["RC" => $this->RC, "DesRC" => $this->DesRC, "Conti" => $this->Conti];
 
@@ -83,5 +83,9 @@ class ContiResponse
 
         //invio JSON nella response
         echo json_encode($output);
+
+        if($exit) {
+            exit;
+        }
     }
 }

@@ -81,14 +81,6 @@ class AnagraficaConti
             $Query->execute();
 
             //inizializzazione struttura di risposta
-            $Conto = [
-                'ID' => '',
-                'Conto' => '',
-                'Intestatario' => '',
-                'TmInsert' => '',
-                'TmUpdate' => ''
-            ];
-
             $Conto = new Conto(0,"","",0,"","");
 
             //estraggo risultato
@@ -109,7 +101,7 @@ class AnagraficaConti
 
     }
 
-    public function aggiornaConto(string $ID, string $Conto, string $Intestatario)
+    public function aggiornaConto(string $ID, string $Conto, string $Intestatario): conto|null
     {
         //Preparazione Query di aggiornamento
         $Query = $this->DbConn->prepare("UPDATE TB_Conti 
@@ -140,16 +132,10 @@ class AnagraficaConti
             $Query->execute();
 
             //inizializzazione struttura di risposta
-            $Conto = [
-                'ID' => '',
-                'Conto' => '',
-                'Intestatario' => '',
-                'TmInsert' => '',
-                'TmUpdate' => ''
-            ];
+            $Conto = new Conto(0,"","",0,"","");
 
             //estraggo risultato
-            $Query->bind_result($Conto['ID'], $Conto['Intestatario'], $Conto['Conto'], $Conto['TmInsert'], $Conto['TmUpdate']);
+            $Query->bind_result($Conto->ID, $Conto->Intestatario, $Conto->Conto, $Conto->TmInsert, $Conto->TmUpdate);
             $Query->fetch();
 
             //chiudo il resultset
@@ -214,7 +200,7 @@ class AnagraficaConti
 
     }
 
-    public function listaConti(int|null $ID = null)
+    public function listaConti(int|null $ID = null) 
     {
         //Preparazione Query
         if (isset($ID)) {
@@ -229,28 +215,18 @@ class AnagraficaConti
         $Query->execute();
 
         //inizializzazione struttura di risposta
-        $Conto = [
-            'ID' => '',
-            'Conto' => '',
-            'Intestatario' => '',
-            'Saldo' => '',
-            'TmInsert' => '',
-            'TmUpdate' => ''
-        ];
+        //$Conto = new Conto(0,"","",0,"","");
         $listaConti = [];
 
-        $Query->bind_result($Conto['ID'], $Conto['Intestatario'], $Conto['Conto'], $Conto['Saldo'], $Conto['TmInsert'], $Conto['TmUpdate']);
+        $id = $int = $con = $sal = $tmI = $tmU = null;
+        $Query->bind_result($id, $int, $con, $sal, $tmI, $tmU);
+
+        //$Query->bind_result($Conto->ID, $Conto->Intestatario, $Conto->Conto, $Conto->Saldo, $Conto->TmInsert, $Conto->TmUpdate);
 
         //estraggo risultati
         while ($Query->fetch()) {
-            $listaConti[] = [
-                'ID' => $Conto['ID'],
-                'Conto' => $Conto['Conto'],
-                'Intestatario' => $Conto['Intestatario'],
-                'Saldo' => $Conto['Saldo'],
-                'TmInsert' => $Conto['TmInsert'],
-                'TmUpdate' => $Conto['TmUpdate']
-            ];
+            $nuovoConto = new Conto($id, $int, $con, $sal, $tmI, $tmU);
+            $listaConti[] = $nuovoConto;
         }
 
         $Query->close();

@@ -53,8 +53,7 @@ if (isset($PostData['Conto'])) {
 //verifica validita' dati ricevuti
 if (!($NumeroInputData == 5)) {
     $Response = new ContiResponse(ResponseRC::PARAMETRI_MANCANTI());
-    $Response->send();
-    exit;
+    $Response->send(true);
 }
 
 //inizializzazione oggetto utente
@@ -62,8 +61,7 @@ $Utente = new utente();
 
 if (!$Utente->ready()) {
     $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
-    $Response->send();
-    exit;
+    $Response->send(true);
 }
 
 $ApiConfig = new API_Config();
@@ -74,8 +72,7 @@ if (!$ApiConfig->Debug) {
     //verifica validita' Token
     if (!$Utente->tokenValido($InputData['Token'])) {
         $Response = new ContiResponse(ResponseRC::TOKEN_NON_VALIDO());
-        $Response->send();
-        exit;
+        $Response->send(true);
     }
 
 }
@@ -103,8 +100,7 @@ switch ($InputData['Azione']) {
 
 if (!$AzioneValida) {
     $Response = new ContiResponse(ResponseRC::AZIONE_SCONOSCIUTA());
-    $Response->send();
-    exit;
+    $Response->send(true);
     
 }
 
@@ -113,8 +109,7 @@ if ($InputData['Azione'] == 'INS') {
     //Controllo la validità dei parametri
     if ($InputData['Conto'] == '' || $InputData['Intestatario'] == '') {
         $Response = new ContiResponse(ResponseRC::PARAMETRI_MANCANTI());
-        $Response->send();
-        exit;
+        $Response->send(true);
     }
 
     $AnagConti = new AnagraficaConti();
@@ -122,16 +117,14 @@ if ($InputData['Azione'] == 'INS') {
     //Verifica connessione
     if (!$AnagConti->ready()) {
         $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
-        $Response->send();
-        exit;
+        $Response->send(true);
     }
 
     //verifico se il conto è già esistente
     $VerificaConto = $AnagConti->getIdConto($InputData['Conto']);
     if (isset($VerificaConto)) {
         $Response = new ContiResponse(ResponseRC::ID_ESISTENTE());
-        $Response->send();
-        exit;
+        $Response->send(true);
     }
 
     //creazione nuovo conto
@@ -139,13 +132,11 @@ if ($InputData['Azione'] == 'INS') {
     //se la funzione restituisce null
     if (!isset($Conto)) {
         $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
-        $Response->send();
-        exit;
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
     $Response = new ContiResponse(ResponseRC::SUCCESS(),[$Conto]);
-    $Response->send();
-    exit;
+    $Response->send(true);
 
 }
 
@@ -153,36 +144,42 @@ if ($InputData['Azione'] == 'INS') {
 if ($InputData['Azione'] == 'UPD') {
     //Controllo la validità dei parametri
     if ($InputData['Conto'] == '' || $InputData['Intestatario'] == '' || $InputData['ID'] == '') {
-        //new ContiResponse(ResponseRC::PARAMETRI_MANCANTI)->send();
+        $Response = new ContiResponse(ResponseRC::PARAMETRI_MANCANTI());
+        $Response->send(true);
     }
 
     $AnagConti = new AnagraficaConti();
 
     //Verifica connessione
     if (!$AnagConti->ready()) {
-        //new ContiResponse(ResponseRC::ERRORE_GENERICO)->send();
+        $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
     //verifico se il conto è già esistente
     $VerificaConto = $AnagConti->getIdConto($InputData['Conto']);
     if (isset($VerificaConto) && $VerificaConto != $InputData['ID']) {
-        //new ContiResponse(ResponseRC::ID_ESISTENTE)->send();
+        $Response = new ContiResponse(ResponseRC::ID_ESISTENTE());
+        $Response->send(true);
     }
 
     //verifico se l'ID è effettivamente presente in anagrafica
     $VerificaID = $AnagConti->esisteID($InputData['ID']);
     if (!$VerificaID) {
-        //new ContiResponse(ResponseRC::ID_NON_PRESENTE)->send();
+        $Response = new ContiResponse(ResponseRC::ID_NON_PRESENTE());
+        $Response->send(true);
     }
 
     //aggiornamento conto
     $Conto = $AnagConti->aggiornaConto($InputData['ID'], $InputData['Conto'], $InputData['Intestatario']);
     //se la funzione restituisce null
     if (!isset($Conto)) {
-        //new ContiResponse(ResponseRC::ERRORE_GENERICO)->send();
+        $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    //new ContiResponse(ResponseRC::SUCCESS)->send();
+    $Response = new ContiResponse(ResponseRC::SUCCESS(),[$Conto]);
+    $Response->send(true);
 
 }
 
@@ -190,30 +187,35 @@ if ($InputData['Azione'] == 'UPD') {
 if ($InputData['Azione'] == 'DEL') {
     //Controllo la validità dei parametri
     if ($InputData['ID'] == '') {
-        //new ContiResponse(ResponseRC::PARAMETRI_MANCANTI)->send();
+        $Response = new ContiResponse(ResponseRC::PARAMETRI_MANCANTI());
+        $Response->send(true);
     }
 
     $AnagConti = new AnagraficaConti();
 
     //Verifica connessione
     if (!$AnagConti->ready()) {
-        //new ContiResponse(ResponseRC::ERRORE_GENERICO)->send();
+        $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
     //verifico se l'ID è effettivamente presente in anagrafica
     $VerificaID = $AnagConti->esisteID($InputData['ID']);
     if (!$VerificaID) {
-        //new ContiResponse(ResponseRC::ID_NON_PRESENTE)->send();
+        $Response = new ContiResponse(ResponseRC::ID_NON_PRESENTE());
+        $Response->send(true);
     }
 
     //cancellazione conto
     $eliminato = $AnagConti->eliminaConto($InputData['ID']);
     //se il conto non è stato eliminato 
     if (!$eliminato) {
-        //new ContiResponse(ResponseRC::ERRORE_GENERICO)->send();
+        $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    //new ContiResponse(ResponseRC::SUCCESS)->send();
+    $Response = new ContiResponse(ResponseRC::SUCCESS());
+    $Response->send(true);
 
 }
 
@@ -224,7 +226,8 @@ if ($InputData['Azione'] == 'SEL') {
 
     //Verifica connessione
     if (!$AnagConti->ready()) {
-        //new ContiResponse(ResponseRC::ERRORE_GENERICO)->send();
+        $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
 
@@ -232,10 +235,12 @@ if ($InputData['Azione'] == 'SEL') {
     $Conti = $AnagConti->listaConti();
     //la funzione ha restituito qualcosa
     if (!isset($Conti)) {
-        //new ContiResponse(ResponseRC::ERRORE_GENERICO)->send();
+        $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    //new ContiResponse(ResponseRC::SUCCESS,$Conti)->send();
+    $Response = new ContiResponse(ResponseRC::SUCCESS(),$Conti);
+    $Response->send(true);
 
 }
 
@@ -244,30 +249,35 @@ if ($InputData['Azione'] == 'SELID') {
 
     //Controllo la validità dei parametri
     if ($InputData['ID'] == '') {
-        //new ContiResponse(ResponseRC::PARAMETRI_MANCANTI)->send();
+        $Response = new ContiResponse(ResponseRC::PARAMETRI_MANCANTI());
+        $Response->send(true);
     }
 
     $AnagConti = new AnagraficaConti();
 
     //Verifica connessione
     if (!$AnagConti->ready()) {
-        //new ContiResponse(ResponseRC::ERRORE_GENERICO)->send();
+        $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
     //verifico se l'ID è effettivamente presente in anagrafica
     $VerificaID = $AnagConti->esisteID($InputData['ID']);
     if (!$VerificaID) {
-        //new ContiResponse(ResponseRC::ID_NON_PRESENTE)->send();
+        $Response = new ContiResponse(ResponseRC::ID_NON_PRESENTE());
+        $Response->send(true);
     }
 
     //retrieve conto
     $Conti = $AnagConti->listaConti($InputData['ID']);
     //la funzione ha restituito qualcosa
     if (!isset($Conti)) {
-        //new ContiResponse(ResponseRC::ERRORE_GENERICO)->send();
+        $Response = new ContiResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    //new ContiResponse(ResponseRC::SUCCESS,$Conti)->send();
+    $Response = new ContiResponse(ResponseRC::SUCCESS(),$Conti);
+    $Response->send(true);
 
 }
 
