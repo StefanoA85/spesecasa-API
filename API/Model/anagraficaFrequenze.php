@@ -1,6 +1,6 @@
 <?php
 
-include_once ("./Config/API_Config_obj.php");
+include_once("./Config/API_Config_obj.php");
 
 class AnagraficaFrequenze
 {
@@ -35,7 +35,10 @@ class AnagraficaFrequenze
         }
     }
 
-    public function listaFrequenze(int $ID = null)
+    /**
+     * @return Frequenza[]
+     */
+    public function listaFrequenze(int|null $ID = null): array
     {
         //Preparazione Query
         if (isset($ID)) {
@@ -51,39 +54,28 @@ class AnagraficaFrequenze
         $Query->execute();
 
         //inizializzazione struttura di risposta
-        $Frequenza = [
-            'ID' => '',
-            'Frequenza' => '',
-            'PagamentiAnnui' => '',
-            'TmInsert' => '',
-            'Tmupdate' => ''
-        ];
         $listaFrequenze = [];
 
-        $Query->bind_result($Frequenza['ID'], $Frequenza['Frequenza'], $Frequenza['PagamentiAnnui'], $Frequenza['TmInsert'], $Frequenza['TmUpdate']);
+        $id = $freq = $pagAnnui = $tmI = $tmU = null;
+        $Query->bind_result($id, $freq, $pagAnnui, $tmI, $tmU);
 
         //estraggo risultati
         while ($Query->fetch()) {
-            $listaFrequenze[] = [
-                'ID' => $Frequenza['ID'],
-                'Frequenza' => $Frequenza['Frequenza'],
-                'PagamentiAnnui' => $Frequenza['PagamentiAnnui'],
-                'TmInsert' => $Frequenza['TmInsert'],
-                'TmUpdate' => $Frequenza['TmUpdate']
-            ];
+            $nuovaFrequenza = new Frequenza($id, $freq, $pagAnnui, $tmI, $tmU);
+            $listaFrequenze[] = $nuovaFrequenza;
         }
 
         $Query->close();
 
         if (count($listaFrequenze) == 0) {
-            return null;
+            return $listaFrequenze;
         } else {
             return $listaFrequenze;
         }
 
     }
 
-    public function esisteID(string $ID)
+    public function esisteID(string $ID): bool
     {
         //Preparazione Query
         $Query = $this->DbConn->prepare("SELECT ID from TB_Frequenze where ID = ?");

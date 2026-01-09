@@ -25,7 +25,7 @@ class AnagraficaConti
         $this->DbConn->close();
     }
 
-    public function ready()
+    public function ready(): bool
     {
         // Verifica della connessione
         if ($this->DbConn->connect_error) {
@@ -81,7 +81,7 @@ class AnagraficaConti
             $Query->execute();
 
             //inizializzazione struttura di risposta
-            $Conto = new Conto(0,"","",0,"","");
+            $Conto = new Conto(0, "", "", 0, "", "");
 
             //estraggo risultato
             $Query->bind_result($Conto->ID, $Conto->Intestatario, $Conto->Conto, $Conto->TmInsert, $Conto->TmUpdate);
@@ -132,7 +132,7 @@ class AnagraficaConti
             $Query->execute();
 
             //inizializzazione struttura di risposta
-            $Conto = new Conto(0,"","",0,"","");
+            $Conto = new Conto(0, "", "", 0, "", "");
 
             //estraggo risultato
             $Query->bind_result($Conto->ID, $Conto->Intestatario, $Conto->Conto, $Conto->TmInsert, $Conto->TmUpdate);
@@ -152,7 +152,7 @@ class AnagraficaConti
 
     }
 
-    public function eliminaConto(string $ID)
+    public function eliminaConto(string $ID): bool
     {
         //Preparazione Query di aggiornamento
         $Query = $this->DbConn->prepare("DELETE FROM TB_Conti WHERE ID = ?;");
@@ -176,7 +176,7 @@ class AnagraficaConti
 
     }
 
-    public function getIdConto(string $Conto)
+    public function getIdConto(string $Conto): int|null
     {
         //Preparazione Query
         $Query = $this->DbConn->prepare("SELECT ID from TB_Conti where Conto = ?");
@@ -200,7 +200,10 @@ class AnagraficaConti
 
     }
 
-    public function listaConti(int|null $ID = null) 
+    /**
+     * @return Conto[]
+     */
+    public function listaConti(int|null $ID = null): array
     {
         //Preparazione Query
         if (isset($ID)) {
@@ -239,7 +242,7 @@ class AnagraficaConti
 
     }
 
-    public function esisteID(string $ID)
+    public function esisteID(string $ID): bool
     {
         //Preparazione Query
         $Query = $this->DbConn->prepare("SELECT ID from TB_Conti where ID = ?");

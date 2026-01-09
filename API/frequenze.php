@@ -6,22 +6,17 @@ gestione anagrafica frequenze
 //inclue file di configurazione
 //include_once ("./Config/API_Config.php");
 //include oggetto carte
-include_once ("./Model/anagraficaFrequenze.php");
-include_once ("./Model/utente.php");
+include_once("./Model/anagraficaFrequenze.php");
+include_once("./Model/utente.php");
+include_once("./Model/modello.php");
+include_once("./Model/Response.php");
 include_once("./Config/API_Config_obj.php");
 
 //include file utility
-include_once ("./Utility/utility.php");
+include_once("./Utility/utility.php");
 
 //inizializzazione array dati input
 $InputData = [];
-
-//inizializzazione struttura response
-$response = [
-    'RC' => '',
-    'DesRC' => '',
-    'Frequenze' => ''
-];
 
 //impostazione dell'header per handling del JSON e retrieve dei dati
 header('Content-Type: application/json');
@@ -50,19 +45,16 @@ if (isset($PostData['ID'])) {
 
 //verifica validita' dati ricevuti
 if (!($NumeroInputData == 3)) {
-    $RC = 'ac0002';
-    $DesRC = 'Parametri non completi';
-
-    goto set_errore;
+    $Response = new FrequenzeResponse(ResponseRC::PARAMETRI_MANCANTI());
+    $Response->send(true);
 }
 
 //inizializzazione oggetto utente
 $Utente = new utente();
 
 if (!$Utente->ready()) {
-    $RC = 'ac9999';
-    $DesRC = 'Errore generico';
-    goto set_errore;
+    $Response = new FrequenzeResponse(ResponseRC::ERRORE_GENERICO());
+    $Response->send(true);
 }
 
 $ApiConfig = new API_Config();
@@ -72,10 +64,8 @@ if (!$ApiConfig->Debug) {
 
     //verifica validita' Token
     if (!$Utente->tokenValido($InputData['Token'])) {
-        $RC = 'ac0003';
-        $DesRC = 'Token non valido';
-
-        goto set_errore;
+        $Response = new FrequenzeResponse(ResponseRC::TOKEN_NON_VALIDO());
+        $Response->send(true);
     }
 
 }
@@ -93,9 +83,8 @@ switch ($InputData['Azione']) {
 }
 
 if (!$AzioneValida) {
-    $RC = 'ac0001';
-    $DesRC = 'Azione sconosciuta';
-    goto set_errore;
+    $Response = new FrequenzeResponse(ResponseRC::AZIONE_SCONOSCIUTA());
+    $Response->send(true);
 }
 
 //Azione SEL
@@ -105,9 +94,8 @@ if ($InputData['Azione'] == 'SEL') {
 
     //Verifica connessione
     if (!$AnagFrequenze->ready()) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new FrequenzeResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
 
@@ -115,16 +103,12 @@ if ($InputData['Azione'] == 'SEL') {
     $Frequenze = $AnagFrequenze->listaFrequenze();
     //la funzione ha restituito qualcosa
     if (!isset($Frequenze)) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new FrequenzeResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    $response['RC'] = 'ac0000';
-    $response['DesRC'] = 'Azione portata a termine';
-    $response['Frequenze'] = $Frequenze;
-
-    goto set_response;
+    $Response = new FrequenzeResponse(ResponseRC::SUCCESS(), $Frequenze);
+    $Response->send(true);
 
 }
 
@@ -133,71 +117,36 @@ if ($InputData['Azione'] == 'SELID') {
 
     //Controllo la validità dei parametri
     if ($InputData['ID'] == '') {
-        $RC = 'ac0002';
-        $DesRC = 'Parametri non completi';
-        goto set_errore;
+        $Response = new FrequenzeResponse(ResponseRC::PARAMETRI_MANCANTI());
+        $Response->send(true);
     }
 
     $AnagFrequenze = new AnagraficaFrequenze();
 
     //Verifica connessione
     if (!$AnagFrequenze->ready()) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new FrequenzeResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
     //verifico se l'ID è effettivamente presente in anagrafica
     $VerificaID = $AnagFrequenze->esisteID($InputData['ID']);
     if (!$VerificaID) {
-        $RC = 'ac0005';
-        $DesRC = 'ID non presente in anagrafica';
-        goto set_errore;
+        $Response = new FrequenzeResponse(ResponseRC::ID_NON_PRESENTE());
+        $Response->send(true);
     }
 
     //retrieve carta
     $Frequenze = $AnagFrequenze->listaFrequenze($InputData['ID']);
     //la funzione ha restituito qualcosa
     if (!isset($Frequenze)) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new FrequenzeResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    $response['RC'] = 'ac0000';
-    $response['DesRC'] = 'Azione portata a termine';
-    $response['Frequenze'] = $Frequenze;
-
-    goto set_response;
+    $Response = new FrequenzeResponse(ResponseRC::SUCCESS(), $Frequenze);
+    $Response->send(true);
 
 }
-
-set_response:
-
-$data = [
-    'dati' => [$response]
-];
-
-goto response;
-
-set_errore:
-
-$rows = [];
-$row = [
-    'RC' => $RC,
-    'DesRC' => $DesRC,
-    'Frequenze' => []
-];
-array_push($rows, $row);
-$data = [
-    'dati' => $rows
-];
-
-goto response;
-
-response:
-//invio JSON nella response
-echo json_encode($data);
-
 
 exit;

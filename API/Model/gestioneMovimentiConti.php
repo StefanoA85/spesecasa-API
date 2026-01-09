@@ -35,136 +35,7 @@ class GestioneMovimentiConti
         }
     }
 
-    public function nuovoConto(string $Conto, string $Intestatario)
-    {
-        //Preparazione Query di inserimento
-        $Query = $this->DbConn->prepare("INSERT INTO TB_Conti 
-                                            (Conto, Intestatario)
-                                         VALUES (?,?);");
-        $Query->bind_param("ss", $Conto, $Intestatario);
-
-        //avvio transazione
-        $this->DbConn->begin_transaction();
-
-        try {
-            //Esecuzione query
-            $Query->execute();
-
-            //preparo query per recupero info inserite
-            $Query = $this->DbConn->prepare("SELECT
-                                                ID,
-                                                Intestatario,
-                                                Conto,
-                                                TmInsert,
-                                                TmUpdate
-                                             FROM
-                                                 (
-                                                     SELECT
-                                                         *,
-                                                         ROW_NUMBER() OVER (
-                                                             PARTITION BY INTESTATARIO,
-                                                             CONTO
-                                                             ORDER BY
-                                                                 ID DESC
-                                                         ) AS NumeroChiave
-                                                     FROM
-                                                         TB_Conti
-                                                     WHERE
-                                                         1 = 1
-                                                         AND CONTO = ?
-                                                         AND INTESTATARIO = ?
-                                                 ) AS DATI
-                                             WHERE
-                                                NumeroChiave = 1");
-            $Query->bind_param("ss", $Conto, $Intestatario);
-            //eseguo la query
-            $Query->execute();
-
-            //inizializzazione struttura di risposta
-            $Conto = [
-                'ID' => '',
-                'Conto' => '',
-                'Intestatario' => '',
-                'TmInsert' => '',
-                'TmUpdate' => ''
-            ];
-
-            //estraggo risultato
-            $Query->bind_result($Conto['ID'], $Conto['Intestatario'], $Conto['Conto'], $Conto['TmInsert'], $Conto['TmUpdate']);
-            $Query->fetch();
-
-            //chiudo il resultset
-            $Query->close();
-
-            $this->DbConn->commit();
-
-        } catch (mysqli_sql_exception $exception) {
-            $this->DbConn->rollback();
-            return null;
-        }
-
-        return $Conto;
-
-    }
-
-    public function aggiornaConto(string $ID, string $Conto, string $Intestatario)
-    {
-        //Preparazione Query di aggiornamento
-        $Query = $this->DbConn->prepare("UPDATE TB_Conti 
-                                            SET Conto = ?, Intestatario = ?, TmUpdate = CURRENT_TIMESTAMP
-                                         WHERE ID = ?;");
-        $Query->bind_param("ssi", $Conto, $Intestatario, $ID);
-
-        //avvio transazione
-        $this->DbConn->begin_transaction();
-
-        try {
-            //Esecuzione query
-            $Query->execute();
-
-            //preparo query per recupero info inserite
-            $Query = $this->DbConn->prepare("SELECT
-                                                ID,
-                                                Intestatario,
-                                                Conto,
-                                                TmInsert,
-                                                TmUpdate
-                                             FROM TB_Conti
-                                                WHERE
-                                                1 = 1
-                                                AND ID = ?");
-            $Query->bind_param("i", $ID);
-            //eseguo la query
-            $Query->execute();
-
-            //inizializzazione struttura di risposta
-            $Conto = [
-                'ID' => '',
-                'Conto' => '',
-                'Intestatario' => '',
-                'TmInsert' => '',
-                'TmUpdate' => ''
-            ];
-
-            //estraggo risultato
-            $Query->bind_result($Conto['ID'], $Conto['Intestatario'], $Conto['Conto'], $Conto['TmInsert'], $Conto['TmUpdate']);
-            $Query->fetch();
-
-            //chiudo il resultset
-            $Query->close();
-
-            $this->DbConn->commit();
-
-        } catch (mysqli_sql_exception $exception) {
-            $this->DbConn->rollback();
-            return null;
-        }
-
-        return $Conto;
-
-    }
-
-    public function eliminaMovimento(string $ID)
+    public function eliminaMovimento(string $ID): bool
     {
         //Preparazione Query di aggiornamento
         $Query = $this->DbConn->prepare("DELETE FROM TB_MovimentiConti WHERE ID = ?;");
@@ -193,31 +64,10 @@ class GestioneMovimentiConti
 
     }
 
-    public function getIdConto(string $Conto)
-    {
-        //Preparazione Query
-        $Query = $this->DbConn->prepare("SELECT ID from TB_Conti where Conto = ?");
-        $Query->bind_param("s", $Conto);
-
-        //Esecuzione query
-        $Query->execute();
-
-        $ID = null;
-
-        //estraggo risultato
-        $Query->bind_result($ID);
-
-        if ($Query->fetch()) {
-            $Query->close();
-            return $ID;
-        } else {
-            $Query->close();
-            return null;
-        }
-
-    }
-
-    public function listaMovimenti(int $IdConto, int $ID = null)
+    /**
+     * @return MovimentoConto[]
+     */
+    public function listaMovimenti(int $IdConto, int|null $ID = null): array
     {
         //Preparazione Query
         if (isset($ID)) {
@@ -250,39 +100,31 @@ class GestioneMovimentiConti
         ];
         $listaMovimenti = [];
 
-        $Query->bind_result(
-            $Movimento['ID'],
-            $Movimento['Conto'],
-            $Movimento['IdConto'],
-            $Movimento['DataRegistrazione'],
-            $Movimento['DataValuta'],
-            $Movimento['Descrizione'],
-            $Movimento['Importo'],
-            $Movimento['Stipendio'],
-            $Movimento['TmInsert'],
-            $Movimento['TmUpdate']
-        );
+        $ID = $Conto = $IdConto = $DataRegistrazione = $DataValuta = $Descrizione = $Importo = $Stipendio = $TmInsert = $TmUpdate = null;
+
+        $Query->bind_result($ID, $Conto, $IdConto, $DataRegistrazione, $DataValuta, $Descrizione, $Importo, $Stipendio, $TmInsert, $TmUpdate);
 
         //estraggo risultati
         while ($Query->fetch()) {
-            $listaMovimenti[] = [
-                'ID' => $Movimento['ID'],
-                'Conto' => $Movimento['Conto'],
-                'IdConto' => $Movimento['IdConto'],
-                'DataRegistrazione' => $Movimento['DataRegistrazione'],
-                'DataValuta' => $Movimento['DataValuta'],
-                'Descrizione' => $Movimento['Descrizione'],
-                'Importo' => $Movimento['Importo'],
-                'Stipendio' => $Movimento['Stipendio'],
-                'TmInsert' => $Movimento['TmInsert'],
-                'TmUpdate' => $Movimento['TmUpdate']
-            ];
+            $nuovoMovimento = new MovimentoConto(
+                $ID,
+                $IdConto,
+                $Conto,
+                $DataRegistrazione,
+                $DataValuta,
+                $Descrizione,
+                $Importo,
+                $Stipendio,
+                $TmInsert,
+                $TmUpdate
+            );
+            $listaMovimenti[] = $nuovoMovimento;
         }
 
         $Query->close();
 
         if (count($listaMovimenti) == 0) {
-            return null;
+            return $listaMovimenti;
         } else {
             return $listaMovimenti;
         }
@@ -446,7 +288,7 @@ class GestioneMovimentiConti
 
 
 
-    public function esisteID(string $ID)
+    public function esisteID(string $ID): bool
     {
         //Preparazione Query
         $Query = $this->DbConn->prepare("SELECT ID from TB_MovimentiConti where ID = ?");

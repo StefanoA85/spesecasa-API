@@ -1,6 +1,6 @@
 <?php
 
-include_once ("./Config/API_Config_obj.php");
+include_once("./Config/API_Config_obj.php");
 
 class AnagraficaCarte
 {
@@ -25,7 +25,7 @@ class AnagraficaCarte
         $this->DbConn->close();
     }
 
-    public function ready()
+    public function ready(): bool
     {
         // Verifica della connessione
         if ($this->DbConn->connect_error) {
@@ -35,13 +35,13 @@ class AnagraficaCarte
         }
     }
 
-    public function nuovaCarta(string $Carta, int $Conto)
+    public function nuovaCarta(string $Carta, int $IdConto): carta|null
     {
         //Preparazione Query di inserimento
         $Query = $this->DbConn->prepare("INSERT INTO TB_Carte 
                                             (Carta, Conto)
                                          VALUES (?,?);");
-        $Query->bind_param("si", $Carta, $Conto);
+        $Query->bind_param("si", $Carta, $IdConto);
 
         //avvio transazione
         $this->DbConn->begin_transaction();
@@ -76,21 +76,15 @@ class AnagraficaCarte
                                                  ) AS DATI
                                              WHERE
                                                 NumeroChiave = 1");
-            $Query->bind_param("si", $Carta, $Conto);
+            $Query->bind_param("si", $Carta, $IdConto);
             //eseguo la query
             $Query->execute();
 
             //inizializzazione struttura di risposta
-            $Carta = [
-                'ID' => '',
-                'Carta' => '',
-                'Conto' => '',
-                'TmInsert' => '',
-                'TmUpdate' => ''
-            ];
+            $Carta = new Carta(0, "", 0, "", "", "");
 
             //estraggo risultato
-            $Query->bind_result($Carta['ID'], $Carta['Carta'], $Carta['Conto'], $Carta['TmInsert'], $Carta['TmUpdate']);
+            $Query->bind_result($Carta->ID, $Carta->Carta, $Carta->IdConto, $Carta->Conto, $Carta->TmInsert, $Carta->TmUpdate);
             $Query->fetch();
 
             //chiudo il resultset
@@ -108,13 +102,13 @@ class AnagraficaCarte
 
     }
 
-    public function aggiornaCarta(int $ID, string $Carta, int $Conto)
+    public function aggiornaCarta(int $ID, string $Carta, int $IdConto): Carta|null
     {
         //Preparazione Query di aggiornamento
         $Query = $this->DbConn->prepare("UPDATE TB_Carte
                                             SET Carta = ?, Conto = ?, TmUpdate = CURRENT_TIMESTAMP
                                          WHERE ID = ?;");
-        $Query->bind_param("sii", $Carta, $Conto, $ID);
+        $Query->bind_param("sii", $Carta, $IdConto, $ID);
 
         //avvio transazione
         $this->DbConn->begin_transaction();
@@ -139,16 +133,10 @@ class AnagraficaCarte
             $Query->execute();
 
             //inizializzazione struttura di risposta
-            $Carta = [
-                'ID' => '',
-                'Carta' => '',
-                'Conto' => '',
-                'TmInsert' => '',
-                'TmUpdate' => ''
-            ];
+            $Carta = new Carta(0, "", 0, "", "", "");
 
             //estraggo risultato
-            $Query->bind_result($Carta['ID'], $Carta['Carta'], $Carta['Conto'], $Carta['TmInsert'], $Carta['TmUpdate']);
+            $Query->bind_result($Carta->ID, $Carta->Carta, $Carta->IdConto, $Carta->Conto, $Carta->TmInsert, $Carta->TmUpdate);
             $Query->fetch();
 
             //chiudo il resultset
@@ -165,7 +153,7 @@ class AnagraficaCarte
 
     }
 
-    public function eliminaCarta(string $ID)
+    public function eliminaCarta(string $ID): bool
     {
         //Preparazione Query di aggiornamento
         $Query = $this->DbConn->prepare("DELETE FROM TB_Carte WHERE ID = ?;");
@@ -189,7 +177,7 @@ class AnagraficaCarte
 
     }
 
-    public function getIdCarta(string $Carta)
+    public function getIdCarta(string $Carta): int|null
     {
         //Preparazione Query
         $Query = $this->DbConn->prepare("SELECT ID from TB_Carte where Carta = ?");
@@ -213,7 +201,10 @@ class AnagraficaCarte
 
     }
 
-    public function listaCarte(int $ID = null)
+     /**
+     * @return Carta[]
+     */
+    public function listaCarte(int|null $ID = null): array
     {
         //Preparazione Query
         if (isset($ID)) {
@@ -229,28 +220,16 @@ class AnagraficaCarte
         $Query->execute();
 
         //inizializzazione struttura di risposta
-        $Carta = [
-            'ID' => '',
-            'Carta' => '',
-            'IdConto' => '',
-            'Conto' => '',
-            'TmInsert' => '',
-            'TmUpdate' => ''
-        ];
+        $Carta = new Carta(0, "", 0, "", "", "");
         $listaCarte = [];
 
-        $Query->bind_result($Carta['ID'], $Carta['Carta'], $Carta['IdConto'], $Carta['Conto'], $Carta['TmInsert'], $Carta['TmUpdate']);
+        $id = $carta = $idConto = $Conto = $tmI = $tmU = null;
+        $Query->bind_result($id, $carta, $idConto, $conto, $tmI, $tmU);
 
         //estraggo risultati
         while ($Query->fetch()) {
-            $listaCarte[] = [
-                'ID' => $Carta['ID'],
-                'Carta' => $Carta['Carta'],
-                'IdConto' => $Carta['IdConto'],
-                'Conto' => $Carta['Conto'],
-                'TmInsert' => $Carta['TmInsert'],
-                'TmUpdate' => $Carta['TmUpdate']
-            ];
+            $nuovaCarta = new Carta($id, $carta, $idConto, $conto, $tmI, $tmU);
+            $listaCarte[] = $nuovaCarta;
         }
 
         $Query->close();
@@ -263,7 +242,7 @@ class AnagraficaCarte
 
     }
 
-    public function esisteID(string $ID)
+    public function esisteID(string $ID): bool
     {
         //Preparazione Query
         $Query = $this->DbConn->prepare("SELECT ID from TB_Carte where ID = ?");

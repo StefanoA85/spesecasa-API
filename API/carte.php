@@ -3,11 +3,10 @@
 gestione anagrafica carte
 */
 
-//inclue file di configurazione
-//include_once ("./Config/API_Config.php");
-//include oggetto carte
 include_once("./Model/anagraficaCarte.php");
 include_once("./Model/utente.php");
+include_once("./Model/modello.php");
+include_once("./Model/Response.php");
 include_once("./Config/API_Config_obj.php");
 
 //include file utility
@@ -15,13 +14,6 @@ include_once("./Utility/utility.php");
 
 //inizializzazione array dati input
 $InputData = [];
-
-//inizializzazione struttura response
-$response = [
-    'RC' => '',
-    'DesRC' => '',
-    'Carte' => ''
-];
 
 //impostazione dell'header per handling del JSON e retrieve dei dati
 header('Content-Type: application/json');
@@ -59,19 +51,16 @@ if (isset($PostData['Conto'])) {
 
 //verifica validita' dati ricevuti
 if (!($NumeroInputData == 5)) {
-    $RC = 'ac0002';
-    $DesRC = 'Parametri non completi';
-
-    goto set_errore;
+    $Response = new CarteResponse(ResponseRC::PARAMETRI_MANCANTI());
+    $Response->send(true);
 }
 
 //inizializzazione oggetto utente
 $Utente = new utente();
 
 if (!$Utente->ready()) {
-    $RC = 'ac9999';
-    $DesRC = 'Errore generico';
-    goto set_errore;
+    $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+    $Response->send(true);
 }
 
 $ApiConfig = new API_Config();
@@ -81,10 +70,8 @@ if (!$ApiConfig->Debug) {
 
     //verifica validita' Token
     if (!$Utente->tokenValido($InputData['Token'])) {
-        $RC = 'ac0003';
-        $DesRC = 'Token non valido';
-
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::TOKEN_NON_VALIDO());
+        $Response->send(true);
     }
 
 }
@@ -111,102 +98,85 @@ switch ($InputData['Azione']) {
 }
 
 if (!$AzioneValida) {
-    $RC = 'ac0001';
-    $DesRC = 'Azione sconosciuta';
-    goto set_errore;
+    $Response = new CarteResponse(ResponseRC::AZIONE_SCONOSCIUTA());
+    $Response->send(true);
 }
 
 //Azione INS
 if ($InputData['Azione'] == 'INS') {
     //Controllo la validità dei parametri
     if ($InputData['Carta'] == '' || $InputData['Conto'] == '') {
-        $RC = 'ac0002';
-        $DesRC = 'Parametri non completi';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::PARAMETRI_MANCANTI());
+        $Response->send(true);
     }
 
     $AnagCarte = new AnagraficaCarte();
 
     //Verifica connessione
     if (!$AnagCarte->ready()) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
     //verifico se la carta è già esistente
     $VerificaCarta = $AnagCarte->getIdCarta($InputData['Carta']);
     if (isset($VerificaCarta)) {
-        $RC = 'ac0004';
-        $DesRC = 'Carta precedentemente inserita in anagrafica';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ID_ESISTENTE());
+        $Response->send(true);
     }
 
     //creazione nuova carta
     $Carta = $AnagCarte->nuovaCarta($InputData['Carta'], $InputData['Conto']);
     //se la funzione restituisce null
     if (!isset($Carta)) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    $response['RC'] = 'ac0000';
-    $response['DesRC'] = 'Azione portata a termine';
-    $response['Carte'] = $Carta;
-
-    goto set_response;
-
+    $Response = new CarteResponse(ResponseRC::SUCCESS(), [$Carta]);
+    $Response->send(true);
 }
 
 //Azione UPD
 if ($InputData['Azione'] == 'UPD') {
     //Controllo la validità dei parametri
     if ($InputData['Carta'] == '' || $InputData['Conto'] == '' || $InputData['ID'] == '') {
-        $RC = 'ac0002';
-        $DesRC = 'Parametri non completi';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::PARAMETRI_MANCANTI());
+        $Response->send(true);
     }
 
     $AnagCarte = new AnagraficaCarte();
 
     //Verifica connessione
     if (!$AnagCarte->ready()) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
     //verifico se la carta è già esistente
     $VerificaCarta = $AnagCarte->getIdCarta($InputData['Carta']);
     if (isset($VerificaCarta) && $VerificaCarta != $InputData['ID']) {
-        $RC = 'ac0004';
-        $DesRC = 'Carta precedentemente inserito in anagrafica';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ID_ESISTENTE());
+        $Response->send(true);
     }
 
     //verifico se l'ID è effettivamente presente in anagrafica
     $VerificaID = $AnagCarte->esisteID($InputData['ID']);
     if (!$VerificaID) {
-        $RC = 'ac0005';
-        $DesRC = 'ID non presente in anagrafica';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ID_NON_PRESENTE());
+        $Response->send(true);
     }
 
     //aggiornamento carta
     $Carta = $AnagCarte->aggiornaCarta($InputData['ID'], $InputData['Carta'], $InputData['Conto']);
     //se la funzione restituisce null
     if (!isset($Carta)) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    $response['RC'] = 'ac0000';
-    $response['DesRC'] = 'Azione portata a termine';
-    $response['Carte'] = $Carta;
-
-    goto set_response;
+    $Response = new CarteResponse(ResponseRC::SUCCESS(), [$Carta]);
+    $Response->send(true);
 
 }
 
@@ -214,43 +184,35 @@ if ($InputData['Azione'] == 'UPD') {
 if ($InputData['Azione'] == 'DEL') {
     //Controllo la validità dei parametri
     if ($InputData['ID'] == '') {
-        $RC = 'ac0002';
-        $DesRC = 'Parametri non completi';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::PARAMETRI_MANCANTI());
+        $Response->send(true);
     }
 
     $AnagCarte = new AnagraficaCarte();
 
     //Verifica connessione
     if (!$AnagCarte->ready()) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
     //verifico se l'ID è effettivamente presente in anagrafica
     $VerificaID = $AnagCarte->esisteID($InputData['ID']);
     if (!$VerificaID) {
-        $RC = 'ac0005';
-        $DesRC = 'ID non presente in anagrafica';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ID_NON_PRESENTE());
+        $Response->send(true);
     }
 
     //cancellazione carta
     $eliminato = $AnagCarte->eliminaCarta($InputData['ID']);
     //se la carta non è stato eliminato 
     if (!$eliminato) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    $response['RC'] = 'ac0000';
-    $response['DesRC'] = 'Azione portata a termine';
-    $response['Carte'] = [];
-
-    goto set_response;
-
+    $Response = new CarteResponse(ResponseRC::SUCCESS());
+    $Response->send(true);
 }
 
 //Azione SEL
@@ -260,9 +222,8 @@ if ($InputData['Azione'] == 'SEL') {
 
     //Verifica connessione
     if (!$AnagCarte->ready()) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
 
@@ -270,16 +231,12 @@ if ($InputData['Azione'] == 'SEL') {
     $Carte = $AnagCarte->listaCarte();
     //la funzione ha restituito qualcosa
     if (!isset($Carte)) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    $response['RC'] = 'ac0000';
-    $response['DesRC'] = 'Azione portata a termine';
-    $response['Carte'] = $Carte;
-
-    goto set_response;
+    $Response = new CarteResponse(ResponseRC::SUCCESS(), $Carte);
+    $Response->send(true);
 
 }
 
@@ -288,71 +245,37 @@ if ($InputData['Azione'] == 'SELID') {
 
     //Controllo la validità dei parametri
     if ($InputData['ID'] == '') {
-        $RC = 'ac0002';
-        $DesRC = 'Parametri non completi';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::PARAMETRI_MANCANTI());
+        $Response->send(true);
     }
 
     $AnagCarte = new AnagraficaCarte();
 
     //Verifica connessione
     if (!$AnagCarte->ready()) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
 
     //verifico se l'ID è effettivamente presente in anagrafica
     $VerificaID = $AnagCarte->esisteID($InputData['ID']);
     if (!$VerificaID) {
-        $RC = 'ac0005';
-        $DesRC = 'ID non presente in anagrafica';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ID_NON_PRESENTE());
+        $Response->send(true);
     }
 
     //retrieve carta
     $Carte = $AnagCarte->listaCarte($InputData['ID']);
     //la funzione ha restituito qualcosa
     if (!isset($Carte)) {
-        $RC = 'ac9999';
-        $DesRC = 'Errore generico';
-        goto set_errore;
+        $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
+        $Response->send(true);
     }
     //se la funzione non ha restituito null setto i parametri di uscita
-    $response['RC'] = 'ac0000';
-    $response['DesRC'] = 'Azione portata a termine';
-    $response['Carte'] = $Carte;
-
-    goto set_response;
+    $Response = new CarteResponse(ResponseRC::SUCCESS(), $Carte);
+    $Response->send(true);
 
 }
-
-set_response:
-
-$data = [
-    'dati' => [$response]
-];
-
-goto response;
-
-set_errore:
-
-$rows = [];
-$row = [
-    'RC' => $RC,
-    'DesRC' => $DesRC,
-    'Carte' => []
-];
-array_push($rows, $row);
-$data = [
-    'dati' => $rows
-];
-
-goto response;
-
-response:
-//invio JSON nella response
-echo json_encode($data);
 
 
 exit;

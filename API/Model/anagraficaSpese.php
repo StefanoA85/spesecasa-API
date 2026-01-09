@@ -1,6 +1,6 @@
 <?php
 
-include_once ("./Config/API_Config_obj.php");
+include_once("./Config/API_Config_obj.php");
 
 class AnagraficaSpese
 {
@@ -35,7 +35,7 @@ class AnagraficaSpese
         }
     }
 
-    public function nuovaSpesa(string $DescSpesa, int $Frequenza, int $Attivo, float $ImportoPagamento, int $SpesaCartaCredito)
+    public function nuovaSpesa(string $DescSpesa, int $Frequenza, int $Attivo, float $ImportoPagamento, int $SpesaCartaCredito): Spesa|null
     {
         //Preparazione Query di inserimento
         $Query = $this->DbConn->prepare("INSERT INTO TB_Spese 
@@ -85,20 +85,10 @@ class AnagraficaSpese
             //eseguo la query
             $Query->execute();
 
-            //inizializzazione struttura di risposta
-            $Spesa = [
-                'ID' => '',
-                'DescSpesa' => '',
-                'Frequenza' => '',
-                'Attivo' => '',
-                'ImportoPagamento' => '',
-                'SpesaCartaCredito' => '',
-                'TmInsert' => '',
-                'TmUpdate' => ''
-            ];
+            $Spesa = new Spesa(0, "", 0, "", 0, 0.0, 0.0, 0, 0.0, "", "");
 
             //estraggo risultato
-            $Query->bind_result($Spesa['ID'],$Spesa['DescSpesa'],$Spesa['Frequenza'],$Spesa['Attivo'],$Spesa['ImportoPagamento'],$Spesa['SpesaCartaCredito'],$Spesa['TmInsert'],$Spesa['TmUpdate']);
+            $Query->bind_result($Spesa->ID, $Spesa->DescSpesa, $Spesa->Frequenza, $Spesa->Attivo, $Spesa->ImportoPagamento, $Spesa->SpesaCartaCredito, $Spesa->TmInsert, $Spesa->TmUpdate);
             $Query->fetch();
 
             //chiudo il resultset
@@ -115,7 +105,7 @@ class AnagraficaSpese
 
     }
 
-    public function aggiornaSpesa(int $ID, string $DescSpesa, int $Frequenza, int $Attivo, float $ImportoPagamento, int $SpesaCartaCredito)
+    public function aggiornaSpesa(int $ID, string $DescSpesa, int $Frequenza, int $Attivo, float $ImportoPagamento, int $SpesaCartaCredito): Spesa|null
     {
         //Preparazione Query di aggiornamento
         $Query = $this->DbConn->prepare("UPDATE TB_Spese 
@@ -165,20 +155,10 @@ class AnagraficaSpese
             //eseguo la query
             $Query->execute();
 
-            //inizializzazione struttura di risposta
-            $Spesa = [
-                'ID' => '',
-                'DescSpesa' => '',
-                'Frequenza' => '',
-                'Attivo' => '',
-                'ImportoPagamento' => '',
-                'SpesaCartaCredito' => '',
-                'TmInsert' => '',
-                'TmUpdate' => ''
-            ];
+            $Spesa = new Spesa(0, "", 0, "", 0, 0.0, 0.0, 0, 0.0, "", "");
 
             //estraggo risultato
-            $Query->bind_result($Spesa['ID'],$Spesa['DescSpesa'],$Spesa['Frequenza'],$Spesa['Attivo'],$Spesa['ImportoPagamento'],$Spesa['SpesaCartaCredito'],$Spesa['TmInsert'],$Spesa['TmUpdate']);
+            $Query->bind_result($Spesa->ID, $Spesa->DescSpesa, $Spesa->Frequenza, $Spesa->Attivo, $Spesa->ImportoPagamento, $Spesa->SpesaCartaCredito, $Spesa->TmInsert, $Spesa->TmUpdate);
             $Query->fetch();
 
             //chiudo il resultset
@@ -195,7 +175,7 @@ class AnagraficaSpese
 
     }
 
-    public function eliminaSpesa(string $ID)
+    public function eliminaSpesa(string $ID): bool
     {
         //Preparazione Query di eliminazio
         $Query = $this->DbConn->prepare("DELETE FROM TB_Spese WHERE ID = ?;");
@@ -219,7 +199,7 @@ class AnagraficaSpese
 
     }
 
-    public function getIdSpesa(string $DescSpesa)
+    public function getIdSpesa(string $DescSpesa): int|null
     {
         //Preparazione Query
         $Query = $this->DbConn->prepare("SELECT ID from TB_Spese where DescSpesa = ?");
@@ -243,7 +223,10 @@ class AnagraficaSpese
 
     }
 
-    public function listaSpese(int $ID = null)
+    /**
+     * @return Spesa[]
+     */
+    public function listaSpese(int|null $ID = null): array
     {
         //Preparazione Query
         if (isset($ID)) {
@@ -262,40 +245,29 @@ class AnagraficaSpese
         $Query->execute();
 
         //inizializzazione struttura di risposta
-        $Spesa = [
-            'ID' => '',
-            'DescSpesa' => '',
-            'IdFrequenza' => '',
-            'Frequenza' => '',
-            'Attivo' => '',
-            'ImportoPagamento' => '',
-            'BudgetMensile' => '',
-            'SpesaCartaCredito' => '',
-            'Saldo' => '',
-            'TmInsert' => '',
-            'TmUpdate' => ''
-        ];
         $listaSpese = [];
 
-        $Query->bind_result($Spesa['ID'],$Spesa['DescSpesa'],$Spesa['IdFrequenza'],$Spesa['Frequenza'],
-                                $Spesa['Attivo'],$Spesa['ImportoPagamento'],$Spesa['BudgetMensile'],$Spesa['SpesaCartaCredito'],$Spesa['Saldo'],
-                                $Spesa['TmInsert'],$Spesa['TmUpdate']);
-            
+        $id = $descSpesa = $idFreq = $Freq = $attivo = $impPag = $budMens = $spesaCC = $saldo = $tmI = $tmU = null;
+
+        $Query->bind_result($id, $descSpesa, $idFreq, $Freq, $attivo, $impPag, $budMens, $spesaCC, $saldo, $tmI, $tmU);
+
         //estraggo risultati
         while ($Query->fetch()) {
-            $listaSpese[] = [
-                'ID' => $Spesa['ID'],
-                'DescSpesa' => $Spesa['DescSpesa'],
-                'IdFrequenza' => $Spesa['IdFrequenza'],
-                'Frequenza' => $Spesa['Frequenza'],
-                'Attivo' => $Spesa['Attivo'],
-                'ImportoPagamento' => $Spesa['ImportoPagamento'],
-                'BudgetMensile' => $Spesa['BudgetMensile'],
-                'SpesaCartaCredito' => $Spesa['SpesaCartaCredito'],
-                'Saldo' => $Spesa['Saldo'],
-                'TmInsert' => $Spesa['TmInsert'],
-                'TmUpdate' => $Spesa['TmUpdate']
-            ];
+            $nuovaSpesa = new Spesa(
+                $id,
+                $descSpesa,
+                $idFreq,
+                $Freq,
+                $attivo,
+                $impPag,
+                $budMens,
+                $spesaCC,
+                $saldo,
+                $tmI,
+                $tmU
+            );
+
+            $listaSpese[] = $nuovaSpesa;
         }
 
         $Query->close();
@@ -308,7 +280,7 @@ class AnagraficaSpese
 
     }
 
-    public function esisteID(string $ID)
+    public function esisteID(string $ID): bool
     {
         //Preparazione Query
         $Query = $this->DbConn->prepare("SELECT ID from TB_Spese where ID = ?");
@@ -332,7 +304,7 @@ class AnagraficaSpese
 
     }
 
-    public function esisteSpesaCC(string $IdDaEscludere = null)
+    public function esisteSpesaCC(string|null $IdDaEscludere = null): bool
     {
 
         if (!isset($IdDaEscludere)) {
