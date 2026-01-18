@@ -140,3 +140,33 @@ class MovimentoConto
 
     }
 }
+
+class SpesaAssociata
+{
+    public int $ID;
+    public int $Movimento;
+    public int $Spesa;
+    public float $Importo;
+    public string $Nota;
+    public string $TmInsert;
+    public string $TmUpdate;
+
+    public function __construct(
+        int $ID,
+        int $Movimento,
+        int $Spesa,
+        float $Importo,
+        string $Nota,
+        string $TmInsert,
+        string $TmUpdate
+    ) {
+        $this->ID = $ID;
+        $this->Movimento = $Movimento;
+        $this->Spesa = $Spesa;
+        $this->Importo = $Importo;
+        $this->Nota = $Nota;
+        $this->TmInsert = $TmInsert;
+        $this->TmUpdate = $TmUpdate;
+
+    }
+}

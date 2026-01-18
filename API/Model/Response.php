@@ -46,7 +46,7 @@ class ResponseRC
 
     public static function SPESA_CC_ESISTENTE(): RC
     {
-        return new RC("sc0006", "ID non presente in base dati");
+        return new RC("sc0006", "Spesa CC esistente");
     }
     public static function SALDO_SPESA_NON_ZERO(): RC
     {
@@ -121,7 +121,7 @@ class CarteResponse
 
     public function send(bool $exit = false): void
     {
-        $response = ["RC" => $this->RC, "DesRC" => $this->DesRC, "Conti" => $this->Carte];
+        $response = ["RC" => $this->RC, "DesRC" => $this->DesRC, "Carte" => $this->Carte];
 
         $output = [
             "dati" => [$response]
@@ -159,7 +159,7 @@ class FrequenzeResponse
 
     public function send(bool $exit = false): void
     {
-        $response = ["RC" => $this->RC, "DesRC" => $this->DesRC, "Conti" => $this->Frequenze];
+        $response = ["RC" => $this->RC, "DesRC" => $this->DesRC, "Frequenze" => $this->Frequenze];
 
         $output = [
             "dati" => [$response]
@@ -197,7 +197,7 @@ class SpeseResponse
 
     public function send(bool $exit = false): void
     {
-        $response = ["RC" => $this->RC, "DesRC" => $this->DesRC, "Conti" => $this->Spese];
+        $response = ["RC" => $this->RC, "DesRC" => $this->DesRC, "Spese" => $this->Spese];
 
         $output = [
             "dati" => [$response]

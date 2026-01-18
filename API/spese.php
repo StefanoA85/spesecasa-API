@@ -16,12 +16,6 @@ include_once("./Utility/utility.php");
 //inizializzazione array dati input
 $InputData = [];
 
-//inizializzazione struttura response
-$response = [
-    'RC' => '',
-    'DesRC' => '',
-    'Spese' => ''
-];
 
 //impostazione dell'header per handling del JSON e retrieve dei dati
 header('Content-Type: application/json');
@@ -225,7 +219,7 @@ if ($InputData['Azione'] == 'UPD') {
     //se la spese deve essere disattiva verifico se il saldo è a zero
     if ($InputData['Attivo'] == 0) {
         $Spesa = $AnagSpese->listaSpese($InputData['ID']);
-        if ($Spesa[0]['Saldo'] != 0) {
+        if ($Spesa[0]->Saldo != 0) {
             $Response = new SpeseResponse(ResponseRC::SALDO_SPESA_NON_ZERO());
             $Response->send(true);
         }
@@ -289,7 +283,7 @@ if ($InputData['Azione'] == 'DEL') {
     }
 
 
-    if ($Spesa[0]['Saldo'] != 0) {
+    if ($Spesa[0]->Saldo != 0) {
         $Response = new SpeseResponse(ResponseRC::SALDO_SPESA_NON_ZERO());
         $Response->send(true);
     }

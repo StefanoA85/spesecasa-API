@@ -42,8 +42,8 @@ if (isset($PostData['Carta'])) {
     $NumeroInputData++;
 }
 
-if (isset($PostData['Conto'])) {
-    $InputData['Conto'] = $PostData['Conto'];
+if (isset($PostData['IdConto'])) {
+    $InputData['IdConto'] = $PostData['IdConto'];
     $NumeroInputData++;
 }
 
@@ -105,7 +105,7 @@ if (!$AzioneValida) {
 //Azione INS
 if ($InputData['Azione'] == 'INS') {
     //Controllo la validità dei parametri
-    if ($InputData['Carta'] == '' || $InputData['Conto'] == '') {
+    if ($InputData['Carta'] == '' || $InputData['IdConto'] == '') {
         $Response = new CarteResponse(ResponseRC::PARAMETRI_MANCANTI());
         $Response->send(true);
     }
@@ -126,7 +126,7 @@ if ($InputData['Azione'] == 'INS') {
     }
 
     //creazione nuova carta
-    $Carta = $AnagCarte->nuovaCarta($InputData['Carta'], $InputData['Conto']);
+    $Carta = $AnagCarte->nuovaCarta($InputData['Carta'], $InputData['IdConto']);
     //se la funzione restituisce null
     if (!isset($Carta)) {
         $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());
@@ -140,7 +140,7 @@ if ($InputData['Azione'] == 'INS') {
 //Azione UPD
 if ($InputData['Azione'] == 'UPD') {
     //Controllo la validità dei parametri
-    if ($InputData['Carta'] == '' || $InputData['Conto'] == '' || $InputData['ID'] == '') {
+    if ($InputData['Carta'] == '' || $InputData['IdConto'] == '' || $InputData['ID'] == '') {
         $Response = new CarteResponse(ResponseRC::PARAMETRI_MANCANTI());
         $Response->send(true);
     }
@@ -168,7 +168,7 @@ if ($InputData['Azione'] == 'UPD') {
     }
 
     //aggiornamento carta
-    $Carta = $AnagCarte->aggiornaCarta($InputData['ID'], $InputData['Carta'], $InputData['Conto']);
+    $Carta = $AnagCarte->aggiornaCarta($InputData['ID'], $InputData['Carta'], $InputData['IdConto']);
     //se la funzione restituisce null
     if (!isset($Carta)) {
         $Response = new CarteResponse(ResponseRC::ERRORE_GENERICO());

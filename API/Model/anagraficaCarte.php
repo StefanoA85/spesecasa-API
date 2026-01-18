@@ -54,6 +54,7 @@ class AnagraficaCarte
             $Query = $this->DbConn->prepare("SELECT
                                                 ID,
                                                 Carta,
+                                                IdConto,
                                                 Conto,
                                                 TmInsert,
                                                 TmUpdate
@@ -62,17 +63,17 @@ class AnagraficaCarte
                                                      SELECT
                                                          *,
                                                          ROW_NUMBER() OVER (
-                                                             PARTITION BY CARTA,
-                                                             CONTO
+                                                             PARTITION BY Carta,
+                                                             IdConto
                                                              ORDER BY
                                                                  ID DESC
                                                          ) AS NumeroChiave
                                                      FROM
-                                                         TB_Carte
+                                                         V_Carte
                                                      WHERE
                                                          1 = 1
-                                                         AND CARTA = ?
-                                                         AND CONTO = ?
+                                                         AND Carta = ?
+                                                         AND IdConto = ?
                                                  ) AS DATI
                                              WHERE
                                                 NumeroChiave = 1");
@@ -121,10 +122,11 @@ class AnagraficaCarte
             $Query = $this->DbConn->prepare("SELECT
                                                 ID,
                                                 Carta,
+                                                IdConto,
                                                 Conto,
                                                 TmInsert,
                                                 TmUpdate
-                                             FROM TB_Carte
+                                             FROM V_Carte
                                                 WHERE
                                                 1 = 1
                                                 AND ID = ?");

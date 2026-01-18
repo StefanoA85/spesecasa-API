@@ -131,7 +131,10 @@ class GestioneMovimentiConti
 
     }
 
-    public function listaSpeseAssociate(int $ID)
+    /**
+     * @return SpesaAssociata[]
+     */
+    public function listaSpeseAssociate(int $ID): array
     {
         //Preparazione Query
 
@@ -144,38 +147,32 @@ class GestioneMovimentiConti
         $Query->execute();
 
         //inizializzazione struttura di risposta
-        $SpesaAssociata = [
-            'ID' => '',
-            'Movimento' => '',
-            'Spesa' => '',
-            'Importo' => '',
-            'Nota' => '',
-            'TmInsert' => '',
-            'TmUpdate' => ''
-        ];
         $listaSpeseAssociate = [];
 
+        $id = $mov = $spe = $imp = $nota = $tmI = $tmU = null;
+
         $Query->bind_result(
-            $SpesaAssociata['ID'],
-            $SpesaAssociata['Movimento'],
-            $SpesaAssociata['Spesa'],
-            $SpesaAssociata['Importo'],
-            $SpesaAssociata['Nota'],
-            $SpesaAssociata['TmInsert'],
-            $SpesaAssociata['TmUpdate']
+            $id,
+            $mov,
+            $spe,
+            $imp,
+            $nota,
+            $tmI,
+            $tmU
         );
 
         //estraggo risultati
         while ($Query->fetch()) {
-            $listaSpeseAssociate[] = [
-                'ID' => $SpesaAssociata['ID'],
-                'Movimento' => $SpesaAssociata['Movimento'],
-                'Spesa' => $SpesaAssociata['Spesa'],
-                'Importo' => $SpesaAssociata['Importo'],
-                'Nota' => $SpesaAssociata['Nota'],
-                'TmInsert' => $SpesaAssociata['TmInsert'],
-                'TmUpdate' => $SpesaAssociata['TmUpdate']
-            ];
+            $nuovaSpesaAssociata = new SpesaAssociata(
+                $id,
+                $mov,
+                $spe,
+                $imp,
+                $nota,
+                $tmI,
+                $tmU
+            );
+            $listaSpeseAssociate[] = $nuovaSpesaAssociata;
         }
 
         $Query->close();
@@ -188,7 +185,7 @@ class GestioneMovimentiConti
 
     }
 
-    public function importaMovimenti(string $IdConto, string $File)
+    public function importaMovimenti(string $IdConto, string $File): bool
     {
         //echo 'Apro File<br>';
         // Aprire il file
@@ -249,7 +246,7 @@ class GestioneMovimentiConti
         return false;
     }
 
-    public function associaSpese(int $IdMovimento, array $SpeseDaAssociare)
+    public function associaSpese(int $IdMovimento, array $SpeseDaAssociare): bool
     {
         //avvio transazione
         $this->DbConn->begin_transaction();
