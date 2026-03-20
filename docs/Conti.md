@@ -3,7 +3,7 @@
 ## Script:
 
 ```bash
-/ux/conti.php
+/API/conti.php
 ```
 
 ## Parametri Input:
@@ -12,11 +12,11 @@ L’API si aspetta un JSON trasmesso con metodo POST:
 
 ```json
 {
-  "Token":"XXXXX",
-  "Azione":"XXXXX",
-  "ID":"XXXXX"
-  "Intestatario":"XXXXX",
-  "Conto":"XXXXX"
+  "Token": "XXXXX",
+  "Azione": "XXXXX",
+  "ID": "XXXXX",
+  "Intestatario": "XXXXX",
+  "Conto": NN
 }
 ```
 
@@ -26,22 +26,22 @@ L’API si aspetta un JSON trasmesso con metodo POST:
 {
   "dati":[
           {
-            "RC":"XXXXX",
-            "DesRC":"XXXXX",
+            "RC": "XXXXX",
+            "DesRC": "XXXXX",
             "Conti": [
                       {
-                      "ID":"XXXXX",
-                      "Conto":"XXXXXXXX",
-                      "Intestatario":"XXXXX",
-                      "TmInsert":"XXXXX",
-                      "TmUpdate":"XXXXX"
+                      "ID": NN,
+                      "Conto": "XXXXXXXX",
+                      "Intestatario": "XXXXX",
+                      "TmInsert": "YYYY-MM-DD HH:MM:SS",
+                      "TmUpdate": "YYYY-MM-DD HH:MM:SS"
                       },
                       {
-                      "ID":"XXXXX",
-                      "Conto":"XXXXX",
-                      "Intestatario":"XXXXX",
-                      "TmInsert":"XXXXX",
-                      "TmUpdate":"XXXXX"
+                      "ID": NN,
+                      "Conto": "XXXXX",
+                      "Intestatario": "XXXXX",
+                      "TmInsert": "YYYY-MM-DD HH:MM:SS",
+                      "TmUpdate": "YYYY-MM-DD HH:MM:SS"
                       },
                       .....            
             ]
