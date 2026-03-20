@@ -5,8 +5,14 @@ header('Access-Control-Allow-Headers: Content-Type');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_FILES['file'])) {
-        $file = $_FILES['file'];
-        $uploadDir = 'Uploads/';
+        // Verifica che sia un solo file
+        if (is_array($_FILES['file']['name'])) {
+            $response['RC'] = '0002';
+            $response['DesRC'] = 'Solo un file alla volta';
+            $response['NomeFile'] = "";
+        } else {
+            $file = $_FILES['file'];
+            $uploadDir = 'Uploads/';
 
         // Assicurati che la directory esista
         if (!is_dir($uploadDir)) {
@@ -15,14 +21,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $destination = $uploadDir . basename($file['name']);
 
-        if (move_uploaded_file($file['tmp_name'], $destination)) {
-            $response['RC'] = '0000';
-            $response['DesRC'] = 'File UploadatoCorrettamente';
-            $response['NomeFile'] = $destination;
-        } else {
-            $response['RC'] = '0001';
-            $response['DesRC'] = 'Upload Fallito';
-            $response['NomeFile'] = "";
+            if (move_uploaded_file($file['tmp_name'], $destination)) {
+                $response['RC'] = '0000';
+                $response['DesRC'] = 'File Uploadato Correttamente';
+                $response['NomeFile'] = $destination;
+            } else {
+                $response['RC'] = '0001';
+                $response['DesRC'] = 'Upload Fallito';
+                $response['NomeFile'] = "";
+            }
         }
     } else {
         $response['RC'] = '0001';

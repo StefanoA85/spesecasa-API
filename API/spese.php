@@ -129,7 +129,7 @@ if ($InputData['Azione'] == 'INS') {
     if (
         $InputData['DescSpesa'] == '' || $InputData['Attivo'] == '' ||
         $InputData['Frequenza'] == '' || $InputData['ImportoPagamento'] == '' ||
-        $InputData['SpesaCartaCredito'] == ''
+        ( $InputData['SpesaCartaCredito'] <> '0' && $InputData['SpesaCartaCredito'] <> '1' )
     ) {
 
         $Response = new SpeseResponse(ResponseRC::PARAMETRI_MANCANTI());
@@ -186,7 +186,7 @@ if ($InputData['Azione'] == 'UPD') {
     if (
         $InputData['DescSpesa'] == '' || $InputData['Attivo'] == '' ||
         $InputData['Frequenza'] == '' || $InputData['ImportoPagamento'] == '' ||
-        $InputData['SpesaCartaCredito'] == ''
+        ( $InputData['SpesaCartaCredito'] <> '0' && $InputData['SpesaCartaCredito'] <> '1' )
     ) {
         $Response = new SpeseResponse(ResponseRC::PARAMETRI_MANCANTI());
         $Response->send(true);
