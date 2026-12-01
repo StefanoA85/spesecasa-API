@@ -1,8 +1,0 @@
-sequenceDiagram
-        participant Angular
-        participant uploadFile.php
-        participant movimentiConti.php
-        Angular->>uploadFile.php: Upload "nomeFile"
-        uploadFile.php->>Angular: Response sull'upload
-        Angular->>movimentiConti.php: Importa movimenti da file "nomeFile"
-        movimentiConti.php->>Angular: Response sull'import
