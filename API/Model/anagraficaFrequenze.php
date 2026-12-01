@@ -42,11 +42,11 @@ class AnagraficaFrequenze
     {
         //Preparazione Query
         if (isset($ID)) {
-            $Query = $this->DbConn->prepare("SELECT ID, Frequenza, PagamentiAnnui, TmInsert, Tmupdate from TB_Frequenze
+            $Query = $this->DbConn->prepare("SELECT ID, Frequenza, PagamentiAnnui, TmInsert, TmUpdate from TB_Frequenze
                                                                 WHERE ID = ? ORDER BY ID ASC");
             $Query->bind_param("i", $ID);
         } else {
-            $Query = $this->DbConn->prepare("SELECT ID, Frequenza, PagamentiAnnui, TmInsert, Tmupdate from TB_Frequenze
+            $Query = $this->DbConn->prepare("SELECT ID, Frequenza, PagamentiAnnui, TmInsert, TmUpdate from TB_Frequenze
                                                     ORDER BY ID ASC");
         }
 
